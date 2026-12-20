@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Subscription Value Calculator — Offline &amp; Free</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--good:#3fb950;--warn:#d29922;--bad:#f85149}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:24px}
+  .wrap{max-width:960px;margin:0 auto} h1{margin:0 0 6px;font-size:26px} .sub{color:var(--muted);margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start} @media(max-width:740px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+  label{display:flex;justify-content:space-between;font-weight:600;margin:12px 0 4px;font-size:13px}
+  input[type=range],input[type=number]{width:100%} input[type=number]{background:#0d1117;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:16px;min-height:42px}
+  .kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .kpi{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:14px}
+  .kpi .lbl{font-size:12px;color:var(--muted)} .kpi .val{font-size:24px;font-weight:700;margin-top:4px;overflow-wrap:anywhere}
+  .grade{font-size:36px;font-weight:800;color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  .fixes{padding-left:18px;margin:10px 0 0;color:#c9d1d9} .fixes li{margin-bottom:8px}
+  pre{background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:12px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+  button{background:var(--accent);color:#0d1117;border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;margin-top:8px}
+  button:hover{opacity:.9} .tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .tab{background:#21262d;color:var(--text);border:1px solid var(--border)} .tab.active{background:var(--accent);color:#0d1117}
+  input:focus-visible,button:focus-visible{outline:3px solid #e6edf3;outline-offset:3px}
+  .copy-status{margin-left:10px;font-size:13px;color:var(--muted)} .copy-status[data-state=success]{color:var(--good)} .copy-status[data-state=error]{color:var(--warn)}
+  @media(max-width:420px){.kpi .val{font-size:20px;line-height:1.25}.kpi{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI Subscription Value Calculator</h1>
+  <p class="sub">Scenario estimates only; grade thresholds are heuristic. Idle share is an illustrative allocation, not measured waste.</p>
+  <p class="sub">100% offline. No signup, no API keys. Estimate hypothetical value from assumptions you supply — and copy three prompt templates to try and measure.</p>
+  <div class="grid">
+    <div class="card">
+      <h2 style="margin-top:0;font-size:17px">Your Numbers</h2>
+      <label for="spend">Monthly AI Spend ($ USD) <span id="vSpend" aria-hidden="true">$20</span></label>
+      <input id="spend" type="number" min="0" step="any" required value="20">
+      <label for="tasks">Useful Tasks / Week <span id="vTasks" aria-hidden="true">6</span></label>
+      <input id="tasks" type="number" min="0" step="any" required value="6">
+      <label for="mins">Avg Minutes Saved / Task <span id="vMins" aria-hidden="true">20 min</span></label>
+      <input id="mins" type="number" min="0" step="any" required value="20">
+      <label for="rework">Rework / Back-and-Forth Tax <span id="vRework" aria-hidden="true">30%</span></label>
+      <input id="rework" type="number" min="0" max="100" step="any" required value="30">
+      <label for="idle">Unused Reset-Window Capacity <span id="vIdle" aria-hidden="true">40%</span></label>
+      <input id="idle" type="number" min="0" max="100" step="any" required value="40">
+      <label for="rate">Your Time Value ($/hr) <span id="vRate" aria-hidden="true">$40/hr</span></label>
+      <input id="rate" type="number" min="0" step="any" required value="40">
+    </div>
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Heuristic Value Grade</div><div id="oGrade" class="grade">—</div></div>
+        <div class="kpi"><div class="lbl">Estimated Net Monthly Value</div><div id="oRoi" class="val">—</div></div>
+        <div class="kpi"><div class="lbl">Estimated Cost / Task</div><div id="oCost" class="val">—</div></div>
+        <div class="kpi"><div class="lbl">Estimated Monthly Rework Cost</div><div id="oTax" class="val warn">—</div></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Estimated Tasks / Month</div><div id="oTasks" class="val">—</div></div>
+        <div class="kpi"><div class="lbl">Estimated Net Hours</div><div id="oHours" class="val">—</div></div>
+        <div class="kpi"><div class="lbl">Estimated Net Time Value</div><div id="oValue" class="val">—</div></div>
+        <div class="kpi"><div class="lbl">Estimated Value / Spend</div><div id="oMultiple" class="val">—</div></div>
+        <div class="kpi"><div class="lbl">Illustrative Spend × Idle Share</div><div id="oIdle" class="val">—</div></div>
+      </div>
+      <p class="sub" id="oStatus" role="status">Enter inputs to calculate.</p>
+      <noscript>JavaScript is needed to calculate. No grade or value is available.</noscript>
+      <div style="font-weight:600;font-size:13px;color:var(--muted)">WORKFLOW IDEAS TO TRY</div>
+      <ul id="oFixes" class="fixes"></ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h2 style="margin-top:0;font-size:17px">3-Prompt Upgrade Pack (Copy &amp; Paste Today)</h2>
+    <div class="tabs" role="group" aria-label="Prompt templates">
+      <button class="tab active" aria-pressed="true" aria-controls="promptBox" onclick="showTab(0,this)">1. Worker Brief</button>
+      <button class="tab" aria-pressed="false" aria-controls="promptBox" onclick="showTab(1,this)">2. Fresh-Chat Hostile Reviewer</button>
+      <button class="tab" aria-pressed="false" aria-controls="promptBox" onclick="showTab(2,this)">3. Decision Handover Card</button>
+    </div>
+    <pre id="promptBox"></pre>
+    <button onclick="copyPrompt()">Copy Prompt</button>
+    <span id="copied" role="status" class="copy-status"></span>
+  </div>
+</div>
+<script>
+const PROMPTS = [
+`GOAL: [one sentence — what problem are we solving?]
+DEFINITION OF DONE: [exact observable output, e.g. working CSV + 3 checks]
+HARD CONSTRAINTS:
+- Do not guess missing facts; list unknowns explicitly.
+- Keep output concise and directly usable.
+- End with a 3-bullet Proof of Check showing how you verified it.`,
+`You did NOT write the work below. Your job is to break it.
+REQUIRED DONE CRITERIA: [paste your done criteria]
+Review the draft below and list ONLY:
+1. Unsupported claims or invented numbers
+2. Edge cases or missing requirements
+3. One concrete fix per issue
+Verdict: PASS only if zero blocking issues remain.`,
+`DECISION HANDOVER CARD (save before closing chat)
+- Active Goal: [...]
+- Decisions STILL in force: [...]
+- Superseded / WITHDRAWN decisions (DO NOT resurrect): [...]
+- Verified outputs: [...]
+- Next single step: [...]`
+];
+let curTab = 0;
+let copyGeneration = 0;
+function showTab(i, el) {
+  curTab = i;
+  copyGeneration++;
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-pressed','false');
+  });
+  const selected = el || tabs[i];
+  if (selected) {
+    selected.classList.add('active');
+    selected.setAttribute('aria-pressed','true');
+  }
+  document.getElementById('promptBox').textContent = PROMPTS[i];
+  const status = document.getElementById('copied');
+  status.textContent = '';
+  status.removeAttribute('data-state');
+}
+async function copyPrompt() {
+  const generation = ++copyGeneration;
+  const status = document.getElementById('copied');
+  status.textContent = '';
+  status.removeAttribute('data-state');
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      throw new Error('Clipboard unavailable');
+    }
+    await navigator.clipboard.writeText(PROMPTS[curTab]);
+    if (generation === copyGeneration) {
+      status.textContent = 'Copied!';
+      status.setAttribute('data-state','success');
+    }
+  } catch {
+    if (generation === copyGeneration) {
+      status.textContent = 'Copy unavailable. Select and copy the prompt manually.';
+      status.setAttribute('data-state','error');
+    }
+  }
+}
+
+// Match Python round(binary64, digits), nearest decimal quantum, ties to even.
+// Use the exact binary significand rather than multiplying a binary float by 100.
+function roundEven(value, digits) {
+  if (!Number.isFinite(value)) throw new Error('Calculated values must be finite.');
+  if (value === 0) return 0;
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Math.abs(value));
+  const bits = view.getBigUint64(0);
+  const exponent = Number((bits >> 52n) & 0x7ffn);
+  const fraction = bits & ((1n << 52n) - 1n);
+  const significand = exponent ? (1n << 52n) + fraction : fraction;
+  const shift = exponent ? exponent - 1023 - 52 : -1074;
+  let numerator = significand * 10n ** BigInt(digits);
+  let denominator = 1n;
+  if (shift >= 0) numerator <<= BigInt(shift);
+  else denominator <<= BigInt(-shift);
+  let units = numerator / denominator;
+  const remainder = numerator % denominator;
+  if (2n * remainder > denominator || (2n * remainder === denominator && units % 2n === 1n)) units++;
+  const magnitude = units.toString().padStart(digits + 1, '0');
+  const decimal = digits ? magnitude.slice(0, -digits) + '.' + magnitude.slice(-digits) : magnitude;
+  return Number((value < 0 ? '-' : '') + decimal);
+}
+function inputNumber(id, name, percent = false) {
+  const raw = document.getElementById(id).value.trim();
+  const parts = raw.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:[eE]([+-]?\d+))?$/);
+  if (!parts) throw new Error('Enter a number for ' + name + '.');
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0 || (percent && n > 100)) throw new Error(name + (percent ? ' must be between 0 and 100.' : ' must be finite and non-negative.'));
+  if (n === 0) return 0;
+  // Shift the decimal exponent before conversion so 29.999999999999998%
+  // is converted as a decimal fraction, like an explicit CLI decimal input.
+  if (percent) return Number(parts[1] + 'e' + (Number(parts[2] || 0) - 2));
+  return n;
+}
+function audit(spend, tasks, mins, rw, idle, rate) {
+  if (![spend, tasks, mins, rw, idle, rate].every(Number.isFinite)) throw new Error('Inputs must be finite.');
+  if ([spend, tasks, mins, rate].some(v => v < 0) || rw < 0 || rw > 1 || idle < 0 || idle > 1) throw new Error('Inputs outside allowed range.');
+  const monthlyTasks = tasks * 4.33;
+  const grossHours = monthlyTasks * mins / 60;
+  const netHours = grossHours * (1 - rw);
+  const grossValue = grossHours * rate;
+  const netValue = netHours * rate;
+  const tax = grossValue - netValue;
+  const idleSpend = spend * idle;
+  const cost = monthlyTasks > 0 ? spend / monthlyTasks : null;
+  const roi = netValue - spend;
+  const mult = spend > 0 ? netValue / spend : null;
+  if (![monthlyTasks, grossHours, netHours, grossValue, netValue, tax, idleSpend, cost, roi, mult].every(v => v === null || Number.isFinite(v))) {
+    throw new Error('Calculated values must be finite.');
+  }
+  const grade = mult === null ? 'N/A' : mult >= 10 && rw <= 0.2 ? 'A' : mult >= 5 && rw <= 0.3 ? 'B' : mult >= 2 ? 'C' : mult >= 1 ? 'D' : 'F';
+  const fixes = [];
+  if (rw >= 0.25) fixes.push('Try a Worker Brief and a fresh-chat reviewer. Measure whether rework falls.');
+  if (idle >= 0.40) fixes.push('Try batching recurring useful chores when your plan has capacity.');
+  if (monthlyTasks < 12) fixes.push('Low estimated output volume: consider useful recurring tasks or a lower subscription tier.');
+  if (!fixes.length) fixes.push('Try a decision handover card and check whether the next session follows it.');
+  return {
+    monthly_usd: roundEven(spend,2),
+    monthly_tasks: roundEven(monthlyTasks,1),
+    effective_cost_per_task_usd: cost===null?null:roundEven(cost,2),
+    net_hours_saved: roundEven(netHours,2),
+    net_value_usd: roundEven(netValue,2),
+    rework_tax_usd: roundEven(tax,2),
+    unused_spend_usd: roundEven(idleSpend,2),
+    net_roi_usd: roundEven(roi,2),
+    roi_multiple: mult===null?null:roundEven(mult,2),
+    grade,
+    recommended_fixes: fixes
+  };
+}
+function amount(value) {
+  return value === null ? 'N/A' : (value < 0 ? '-$' : '$') + Math.abs(value).toFixed(2);
+}
+const metrics = ['oGrade','oRoi','oCost','oTax','oTasks','oHours','oValue','oIdle','oMultiple'];
+function calc() {
+  const byId = id => document.getElementById(id);
+  const names = {spend:'Monthly spend',tasks:'Weekly tasks',mins:'Minutes saved per task',rework:'Rework percent',idle:'Idle percent',rate:'Hourly value'};
+  for (const [id,prefix,suffix] of [['spend','$',''],['tasks','',''],['mins','',' min'],['rework','','%'],['idle','','%'],['rate','$','/hr']]) {
+    const raw=byId(id).value.trim();
+    byId('v'+id[0].toUpperCase()+id.slice(1)).textContent=raw?prefix+raw+suffix:'—';
+  }
+  let result;
+  try {
+    const value = id => inputNumber(id, names[id], id === 'rework' || id === 'idle');
+    result = audit(value('spend'),value('tasks'),value('mins'),value('rework'),value('idle'),value('rate'));
+  } catch (error) {
+    metrics.forEach(id => { byId(id).textContent = '—'; });
+    byId('oGrade').className='grade';
+    byId('oFixes').replaceChildren();
+    byId('oStatus').textContent=error.message;
+    return null;
+  }
+  byId('oStatus').textContent='Scenario estimate from your inputs.';
+  byId('oGrade').textContent=result.grade;
+  byId('oGrade').className='grade '+(result.grade==='N/A'?'':result.grade==='A'||result.grade==='B'?'':result.grade==='C'?'warn':'bad');
+  byId('oRoi').textContent=amount(result.net_roi_usd);
+  byId('oCost').textContent=amount(result.effective_cost_per_task_usd);
+  byId('oTax').textContent=amount(result.rework_tax_usd)+'/mo';
+  byId('oTasks').textContent=result.monthly_tasks.toFixed(1);
+  byId('oHours').textContent=result.net_hours_saved.toFixed(2);
+  byId('oValue').textContent=amount(result.net_value_usd);
+  byId('oIdle').textContent=amount(result.unused_spend_usd);
+  byId('oMultiple').textContent=result.roi_multiple===null?'N/A':result.roi_multiple.toFixed(2)+'×';
+  byId('oFixes').replaceChildren(...result.recommended_fixes.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
+  return result;
+}
+['spend','tasks','mins','rework','idle','rate'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
+showTab(0); calc();
+</script>
+</body>
+</html>
