@@ -4,7 +4,11 @@ A small browser-only calculator for exploring the value you might get from an AI
 
 ## Try it
 
-Download [index.html](index.html) and open it in a browser with JavaScript enabled. No signup, API key, user account or model connection is required. It runs without sending the values you enter to a server.
+1. [Download the ready-to-use ZIP (v0.1.0)](https://github.com/henrygers/ai-sub-value/releases/download/v0.1.0/ai-sub-value-v0.1.0.zip).
+2. Extract the ZIP and open `index.html` in a browser with JavaScript enabled.
+3. Change the assumptions and try the three editable prompt templates on a task you actually do.
+
+No signup, API key, user account or model connection is required. The calculator runs locally without sending the values you enter to a server.
 
 Enter your monthly subscription cost in USD, the number of useful tasks you expect in a week, the average time saved, the estimated share of time spent fixing or repeating work, the share of unused capacity, and an hourly value for your time.
 
