@@ -10,6 +10,21 @@ A small browser-only calculator for exploring the value you might get from an AI
 
 No signup, API key, user account or model connection is required. The calculator runs locally without sending the values you enter to a server.
 
+## Can 30 seconds of editing tip the balance?
+
+Imagine a $20 monthly subscription. Twice a week, a draft saves you five minutes before corrections. You value an hour of your time at $40. Leave unused capacity at 40% and change only the rework field between runs.
+
+| Rework | Time spent fixing each draft | Estimated net monthly value |
+| --- | --- | --- |
+| 30% | 1 minute 30 seconds | $0.21 |
+| 40% | 2 minutes | −$2.68 |
+
+That extra half-minute per task takes the estimate below break-even. At $40 an hour you need to save 30 minutes **after corrections** each month to cover $20. The table values time saved. It makes no prediction about cash earnings.
+
+**Try it on one recurring task.** Time the work by hand, then time a comparable task with AI, including prompts, checks and edits. Compare results at the same quality. If you enter minutes already saved after corrections, set rework to zero so you count those edits only once. Record slower runs separately because this calculator accepts only nonnegative minutes.
+
+## Reading the results
+
 Enter your monthly subscription cost in USD, the number of useful tasks you expect in a week, the average time saved, the estimated share of time spent fixing or repeating work, the share of unused capacity, and an hourly value for your time.
 
 The calculator uses 4.33 weeks per month for its scenario estimates. It estimates hours and time value after rework, subtracts your subscription cost, and shows a cost per task when there are tasks to count. The A–F grade is a heuristic based on the estimated value-to-cost ratio and rework assumptions. If the denominator is zero, a ratio may be unavailable. The amount calculated from unused capacity is illustrative, since it is derived from your assumption rather than a measurement of unused subscription money.
